@@ -3,8 +3,11 @@ import { Link } from 'react-router'
 import {
   IconoDerecha,
   IconoDocumento,
+  IconoLibro,
   IconoMapa,
+  IconoPanel,
   IconoSubir,
+  IconoUsuarios,
 } from '../../../components/Iconos'
 import { Insignia } from '../../../components/ui'
 import { useSesion } from '../useSesion'
@@ -27,7 +30,16 @@ export function PaginaInicio() {
   const { usuario } = useSesion()
   const esFuncionario = usuario?.rol === 'funcionario'
 
-  const accesos: Acceso[] = [
+  const accesos: Acceso[] = []
+  if (!esFuncionario) {
+    accesos.push({
+      a: '/panel',
+      titulo: 'Panel del encargado',
+      texto: 'Alertas, personal conectado y notificaciones de modificación.',
+      icono: IconoPanel,
+    })
+  }
+  accesos.push(
     {
       a: '/documentos',
       titulo: 'Documentos',
@@ -36,13 +48,29 @@ export function PaginaInicio() {
         : 'Consulta todos los documentos subidos por el personal.',
       icono: IconoDocumento,
     },
-  ]
-  accesos.push({
-    a: '/ddrr-catastro',
-    titulo: 'DDRR y Catastro',
-    texto: 'Consulta partidas de Derechos Reales y predios de Catastro.',
-    icono: IconoMapa,
-  })
+    {
+      a: '/ddrr-catastro',
+      titulo: 'DDRR y Catastro',
+      texto: 'Consulta partidas de Derechos Reales y predios de Catastro.',
+      icono: IconoMapa,
+    },
+  )
+  if (!esFuncionario) {
+    accesos.push(
+      {
+        a: '/funcionarios',
+        titulo: 'Funcionarios',
+        texto: 'Crea cuentas para el personal o elimina su acceso.',
+        icono: IconoUsuarios,
+      },
+      {
+        a: '/bitacora',
+        titulo: 'Registros',
+        texto: 'Revisa las acciones del sistema con su día y hora.',
+        icono: IconoLibro,
+      },
+    )
+  }
   if (esFuncionario) {
     accesos.push({
       a: '/documentos',

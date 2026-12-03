@@ -1,11 +1,15 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { DisenoApp } from './components/DisenoApp'
 import { LoginPage } from './features/auth/LoginPage'
+import { RequiereRol } from './features/auth/RequiereRol'
 import { RutaProtegida } from './features/auth/RutaProtegida'
 import { PaginaInicio } from './features/auth/inicio/PaginaInicio'
+import { PaginaBitacora } from './features/bitacora/PaginaBitacora'
+import { PaginaDashboard } from './features/dashboard/PaginaDashboard'
 import { PaginaConsultas } from './features/ddrr_catastro/PaginaConsultas'
 import { PaginaDocumentos } from './features/documentos/PaginaDocumentos'
 import { VisorDocumento } from './features/documentos/VisorDocumento'
+import { PaginaFuncionarios } from './features/funcionarios/PaginaFuncionarios'
 
 export default function App() {
   return (
@@ -17,6 +21,11 @@ export default function App() {
           <Route path="/documentos" element={<PaginaDocumentos />} />
           <Route path="/documentos/:id" element={<VisorDocumento />} />
           <Route path="/ddrr-catastro" element={<PaginaConsultas />} />
+          <Route element={<RequiereRol roles={['encargado']} />}>
+            <Route path="/panel" element={<PaginaDashboard />} />
+            <Route path="/funcionarios" element={<PaginaFuncionarios />} />
+            <Route path="/bitacora" element={<PaginaBitacora />} />
+          </Route>
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

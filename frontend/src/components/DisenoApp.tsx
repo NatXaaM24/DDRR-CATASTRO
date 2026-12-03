@@ -1,18 +1,55 @@
 import { NavLink, Outlet } from 'react-router'
 import { useSesion } from '../features/auth/useSesion'
-import { IconoDocumento, IconoInicio, IconoMapa, IconoSalir } from './Iconos'
+import type { Rol } from '../features/auth/types'
+import {
+  IconoDocumento,
+  IconoInicio,
+  IconoLibro,
+  IconoMapa,
+  IconoPanel,
+  IconoSalir,
+  IconoUsuarios,
+} from './Iconos'
 import { Marca } from './Marca'
 
 const NOMBRES_ROL = { funcionario: 'Funcionario', encargado: 'Encargado' }
 
-const ENLACES = [
+// `roles`: si se indica, el enlace solo se muestra a esos roles.
+const ENLACES: {
+  a: string
+  texto: string
+  icono: typeof IconoInicio
+  fin: boolean
+  roles?: Rol[]
+}[] = [
   { a: '/', texto: 'Inicio', icono: IconoInicio, fin: true },
+  {
+    a: '/panel',
+    texto: 'Panel',
+    icono: IconoPanel,
+    fin: false,
+    roles: ['encargado'],
+  },
   { a: '/documentos', texto: 'Documentos', icono: IconoDocumento, fin: false },
   {
     a: '/ddrr-catastro',
     texto: 'DDRR y Catastro',
     icono: IconoMapa,
     fin: false,
+  },
+  {
+    a: '/funcionarios',
+    texto: 'Funcionarios',
+    icono: IconoUsuarios,
+    fin: false,
+    roles: ['encargado'],
+  },
+  {
+    a: '/bitacora',
+    texto: 'Registros',
+    icono: IconoLibro,
+    fin: false,
+    roles: ['encargado'],
   },
 ]
 
@@ -27,6 +64,9 @@ function iniciales(nombre: string): string {
 
 export function DisenoApp() {
   const { usuario, cerrarSesion } = useSesion()
+  const enlaces = ENLACES.filter(
+    ({ roles }) => !roles || (usuario && roles.includes(usuario.rol)),
+  )
 
   return (
     <div className="min-h-screen">
@@ -35,7 +75,7 @@ export function DisenoApp() {
           <Marca />
 
           <nav className="ml-2 hidden items-center gap-1 sm:flex">
-            {ENLACES.map(({ a, texto, icono: Icono, fin }) => (
+            {enlaces.map(({ a, texto, icono: Icono, fin }) => (
               <NavLink
                 key={a}
                 to={a}
@@ -83,14 +123,14 @@ export function DisenoApp() {
         </div>
 
         {/* Navegación en pantallas pequeñas. */}
-        <nav className="flex gap-1 border-t border-slate-100 px-4 py-2 sm:hidden">
-          {ENLACES.map(({ a, texto, icono: Icono, fin }) => (
+        <nav className="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 sm:hidden">
+          {enlaces.map(({ a, texto, icono: Icono, fin }) => (
             <NavLink
               key={a}
               to={a}
               end={fin}
               className={({ isActive }) =>
-                `flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+                `flex flex-1 shrink-0 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap ${
                   isActive ? 'bg-marca-50 text-marca-800' : 'text-slate-600'
                 }`
               }
