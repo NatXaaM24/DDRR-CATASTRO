@@ -5,6 +5,7 @@ from app.core.config import get_settings
 from app.core.db import DbSession
 from app.core.errors import registrar_manejadores
 from app.core.logging import configurar_logging
+from app.modules.alertas.router import router as alertas_router
 from app.modules.auth.router import router as auth_router
 from app.modules.bitacora.router import router as bitacora_router
 from app.modules.ddrr_catastro.router import router as ddrr_catastro_router
@@ -38,6 +39,7 @@ def health_db(db: DbSession) -> dict[str, str]:
     return {"status": "ok", "database": "connected"}
 
 
+api_v1.include_router(alertas_router)
 api_v1.include_router(auth_router)
 api_v1.include_router(bitacora_router)
 api_v1.include_router(ddrr_catastro_router)
