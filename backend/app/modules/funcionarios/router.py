@@ -8,6 +8,7 @@ from app.core.paginacion import Pagina, ParametrosPagina
 from app.modules.auth.dependencies import SoloEncargado
 from app.modules.funcionarios.models import Rol
 from app.modules.funcionarios.schemas import (
+    ConectadoSalida,
     FuncionarioCrear,
     FuncionarioEditar,
     FuncionarioSalida,
@@ -47,6 +48,17 @@ def listar(
         pagina=paginacion.pagina,
         tamano=paginacion.tamano,
     )
+
+
+# Declarada antes de /{usuario_id} para que "conectados" no se tome como id.
+@router.get("/conectados", response_model=Pagina[ConectadoSalida])
+def conectados(
+    encargado: SoloEncargado, db: DbSession, paginacion: ParametrosPagina
+) -> Pagina[ConectadoSalida]:
+    items, total = FuncionarioService(db).listar_conectados(
+        pagina=paginacion.pagina, tamano=paginacion.tamano
+    )
+    return Pagina(items=items, total=total, pagina=paginacion.pagina, tamano=paginacion.tamano)
 
 
 @router.get("/{usuario_id}", response_model=FuncionarioSalida)

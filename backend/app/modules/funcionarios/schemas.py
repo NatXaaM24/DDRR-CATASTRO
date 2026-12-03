@@ -31,3 +31,13 @@ class FuncionarioSalida(BaseModel):
     rol: Rol
     activo: bool
     created_at: datetime
+
+
+class ConectadoSalida(BaseModel):
+    """Funcionario con sesión abierta y su última actividad registrada (UTC)."""
+
+    id: uuid.UUID
+    username: str
+    nombre_completo: str
+    rol: Rol
+    ultima_actividad: datetime

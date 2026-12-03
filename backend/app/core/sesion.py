@@ -47,3 +47,37 @@ def cerrar_sesion(usuario_id: uuid.UUID) -> None:
         _cliente().delete(_clave(usuario_id))
     except redis.RedisError:
         raise ServicioNoDisponible() from None
+
+
+def sesiones_activas() -> dict[uuid.UUID, int]:
+    """Usuarios con sesión abierta y los segundos que les quedan antes de expirar.
+
+    Solo lee: no renueva ninguna sesión. Usa SCAN para no bloquear Redis.
+    """
+    prefijo = _clave(uuid.UUID(int=0)).removesuffix(str(uuid.UUID(int=0)))
+    try:
+        cliente = _cliente()
+        claves = list(cliente.scan_iter(match=f"{prefijo}*", count=500))
+        if not claves:
+            return {}
+        tuberia = cliente.pipeline(transaction=False)
+        for clave in claves:
+            tuberia.ttl(clave)
+        restantes = tuberia.execute()
+    except redis.RedisError:
+        raise ServicioNoDisponible() from None
+
+    activas: dict[uuid.UUID, int] = {}
+    for clave, restante in zip(claves, restantes, strict=True):
+        try:
+            usuario_id = uuid.UUID(clave.removeprefix(prefijo))
+        except ValueError:
+            continue
+        if restante > 0:  # -2: expiró entre SCAN y TTL
+            activas[usuario_id] = restante
+    return activas
+
+
+def segundos_de_sesion() -> int:
+    """Duración total de la cuenta regresiva de inactividad."""
+    return _ttl()

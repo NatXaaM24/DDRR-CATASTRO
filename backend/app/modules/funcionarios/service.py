@@ -1,13 +1,16 @@
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.core import sesion
 from app.core.errors import Conflicto, NoEncontrado, ReglaDeNegocio
 from app.core.security import hash_password
 from app.modules.bitacora.service import BitacoraService
 from app.modules.funcionarios.models import Rol, Usuario
 from app.modules.funcionarios.repository import UsuarioRepository
+from app.modules.funcionarios.schemas import ConectadoSalida
 
 
 class FuncionarioService:
@@ -72,6 +75,34 @@ class FuncionarioService:
             limite=tamano,
             offset=(pagina - 1) * tamano,
         )
+
+    def listar_conectados(
+        self, *, pagina: int = 1, tamano: int = 20
+    ) -> tuple[list[ConectadoSalida], int]:
+        """Usuarios activos con sesión abierta (clave de inactividad vigente en Redis).
+
+        La última actividad se deduce del tiempo que le queda a la clave: cada
+        petición autenticada la reinicia con la duración completa.
+        """
+        activas = sesion.sesiones_activas()
+        if not activas:
+            return [], 0
+        usuarios, total = self.repo.listar_por_ids(
+            list(activas), limite=tamano, offset=(pagina - 1) * tamano
+        )
+        ahora = datetime.now(UTC)
+        duracion = sesion.segundos_de_sesion()
+        conectados = [
+            ConectadoSalida(
+                id=u.id,
+                username=u.username,
+                nombre_completo=u.nombre_completo,
+                rol=u.rol,
+                ultima_actividad=ahora - timedelta(seconds=max(0, duracion - activas[u.id])),
+            )
+            for u in usuarios
+        ]
+        return conectados, total
 
     def editar(
         self, usuario_id: uuid.UUID, cambios: dict[str, Any], *, actor_id: uuid.UUID

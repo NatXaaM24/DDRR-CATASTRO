@@ -56,3 +56,18 @@ class UsuarioRepository:
             .offset(offset)
         )
         return list(self.db.scalars(consulta)), total
+
+    def listar_por_ids(
+        self, ids: list[uuid.UUID], *, limite: int, offset: int
+    ) -> tuple[list[Usuario], int]:
+        """Usuarios activos entre los ids indicados, por nombre."""
+        filtros = [Usuario.id.in_(ids), Usuario.activo.is_(True)]
+        total = self.db.scalar(select(func.count()).select_from(Usuario).where(*filtros)) or 0
+        consulta = (
+            select(Usuario)
+            .where(*filtros)
+            .order_by(Usuario.nombre_completo, Usuario.id)
+            .limit(limite)
+            .offset(offset)
+        )
+        return list(self.db.scalars(consulta)), total
