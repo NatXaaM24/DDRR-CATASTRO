@@ -3,6 +3,7 @@ from logging.config import fileConfig
 from geoalchemy2 import alembic_helpers
 from sqlalchemy import create_engine, pool
 
+import app.modules.alertas.models  # noqa: F401
 import app.modules.auth.models  # noqa: F401
 import app.modules.bitacora.models  # noqa: F401
 import app.modules.ddrr_catastro.models  # noqa: F401
