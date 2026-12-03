@@ -291,3 +291,6 @@ Marca cada tarea con `[x]` al cumplir la definición de terminado.
 | 2026-11-06 | Stack congelado según la sección 1.2 |
 | 2026-11-06 | Fuera de alcance: quechua y aymara, MinIO, integración con sistemas reales |
 | 2026-11-19 | Proyección métrica local: WGS 84 / UTM zona 19S (EPSG:32719); se almacena en 4326 y se transforma solo para medir (T-4.1) |
+| 2026-12-03 | T-6.1 se adelanta (versión mínima, sin WebSocket) porque la Fase 9 la necesita. Las notificaciones de modificación (T-7.5) se guardan como alertas de tipo `modificacion` |
+| 2026-12-03 | "Funcionarios conectados" (T-9.1) son los usuarios activos con la clave de inactividad vigente en Redis (`sesion:actividad:<id>`); la última actividad se deduce de su TTL |
+| 2026-12-03 | Mientras no exista el WebSocket (T-6.2), el panel del encargado se actualiza consultando la API cada 30 s |
