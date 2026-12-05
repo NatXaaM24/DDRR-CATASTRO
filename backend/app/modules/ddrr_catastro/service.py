@@ -38,6 +38,9 @@ class DdrrCatastroService:
 
     # ---------- Uso desde `modificaciones` (R-IA-2) ----------
 
+    def existe_partida(self, matricula: str) -> bool:
+        return self.repo.existe_partida(matricula)
+
     def partida_para_modificar(self, matricula: str) -> Partida:
         partida = self.repo.obtener_partida(matricula)
         if partida is None:

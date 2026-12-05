@@ -8,6 +8,7 @@ import app.modules.auth.models  # noqa: F401
 import app.modules.bitacora.models  # noqa: F401
 import app.modules.ddrr_catastro.models  # noqa: F401
 import app.modules.documentos.models  # noqa: F401
+import app.modules.documentos_ddrr.models  # noqa: F401
 import app.modules.funcionarios.models  # noqa: F401
 import app.modules.modificaciones.models  # noqa: F401
 from alembic import context

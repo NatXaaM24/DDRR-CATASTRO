@@ -10,6 +10,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.bitacora.router import router as bitacora_router
 from app.modules.ddrr_catastro.router import router as ddrr_catastro_router
 from app.modules.documentos.router import router as documentos_router
+from app.modules.documentos_ddrr.router import router as documentos_ddrr_router
 from app.modules.funcionarios.router import router as funcionarios_router
 from app.modules.modificaciones.router import router as modificaciones_router
 
@@ -45,6 +46,7 @@ api_v1.include_router(auth_router)
 api_v1.include_router(bitacora_router)
 api_v1.include_router(ddrr_catastro_router)
 api_v1.include_router(documentos_router)
+api_v1.include_router(documentos_ddrr_router)
 api_v1.include_router(funcionarios_router)
 api_v1.include_router(modificaciones_router)
 app.include_router(api_v1)

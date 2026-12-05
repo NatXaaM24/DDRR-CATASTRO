@@ -63,6 +63,11 @@ class DocumentoAlterado(Conflicto):
     message = "El documento fue alterado y no puede usarse."
 
 
+class DocumentoDdrrDuplicado(Conflicto):
+    code = "documento_ddrr_duplicado"
+    message = "Ya existe un documento DDRR con ese número."
+
+
 class SolicitudDuplicada(Conflicto):
     code = "solicitud_duplicada"
     message = "Ya hay una solicitud pendiente para cambiar ese dato."
