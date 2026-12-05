@@ -19,6 +19,9 @@ export const NOMBRES_ACCION: Record<string, string> = {
   modificacion_solicitada: 'Modificación solicitada',
   modificacion_aprobada: 'Modificación aprobada',
   modificacion_rechazada: 'Modificación rechazada',
+  documento_ddrr_registrado: 'Documento DDRR registrado',
+  documento_ddrr_editado: 'Documento DDRR editado',
+  documento_ddrr_exportado: 'Documento DDRR exportado',
   partida_modificada: 'Partida modificada',
   predio_modificado: 'Predio modificado',
 }

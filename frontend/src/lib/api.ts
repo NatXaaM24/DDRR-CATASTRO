@@ -43,7 +43,7 @@ function renovarToken(): Promise<string | null> {
 const BASE = '/api/v1'
 
 interface Opciones {
-  metodo?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   cuerpo?: unknown
   // Para pasos sin sesión completa (p. ej. el preauth_token del login).
   token?: string | null

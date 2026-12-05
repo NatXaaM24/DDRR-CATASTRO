@@ -204,6 +204,52 @@ export function IconoPapelera(props: Props) {
   )
 }
 
+export function IconoFormulario(props: Props) {
+  return (
+    <Base {...props}>
+      <path d="M9 4h6v3H9zM9 5.5H6.5A1.5 1.5 0 0 0 5 7v12.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V7a1.5 1.5 0 0 0-1.5-1.5H15" />
+      <path d="M8.5 11.5h7M8.5 15h7M8.5 18.5h4" />
+    </Base>
+  )
+}
+
+export function IconoImprimir(props: Props) {
+  return (
+    <Base {...props}>
+      <path d="M7 9V3.5h10V9M7 17H5a1.5 1.5 0 0 1-1.5-1.5v-5A1.5 1.5 0 0 1 5 9h14a1.5 1.5 0 0 1 1.5 1.5v5A1.5 1.5 0 0 1 19 17h-2" />
+      <path d="M7 14h10v6.5H7z" />
+    </Base>
+  )
+}
+
+export function IconoDescargar(props: Props) {
+  return (
+    <Base {...props}>
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+    </Base>
+  )
+}
+
+export function IconoCompartir(props: Props) {
+  return (
+    <Base {...props}>
+      <circle cx="17.5" cy="5.5" r="2.5" />
+      <circle cx="6.5" cy="12" r="2.5" />
+      <circle cx="17.5" cy="18.5" r="2.5" />
+      <path d="m8.7 10.7 6.6-3.9M8.7 13.3l6.6 3.9" />
+    </Base>
+  )
+}
+
+export function IconoEditar(props: Props) {
+  return (
+    <Base {...props}>
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
+      <path d="m13.5 6.5 4 4" />
+    </Base>
+  )
+}
+
 export function IconoMas(props: Props) {
   return (
     <Base {...props}>

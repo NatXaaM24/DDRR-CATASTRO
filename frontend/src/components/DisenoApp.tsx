@@ -5,6 +5,7 @@ import { useContadorModificaciones } from '../features/modificaciones/useContado
 import {
   IconoCampana,
   IconoDocumento,
+  IconoFormulario,
   IconoInicio,
   IconoLibro,
   IconoMapa,
@@ -35,6 +36,12 @@ const ENLACES: {
     roles: ['encargado'],
   },
   { a: '/documentos', texto: 'Documentos', icono: IconoDocumento, fin: false },
+  {
+    a: '/registro-ddrr',
+    texto: 'Registro DDRR',
+    icono: IconoFormulario,
+    fin: false,
+  },
   {
     a: '/ddrr-catastro',
     texto: 'DDRR y Catastro',
@@ -94,7 +101,7 @@ export function DisenoApp() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 print:hidden border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
           <Marca />
 
@@ -168,7 +175,7 @@ export function DisenoApp() {
         </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 print:max-w-none print:p-0">
         <Outlet />
       </main>
     </div>
