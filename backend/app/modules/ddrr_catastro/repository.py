@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -24,6 +26,21 @@ class DdrrCatastroRepository:
         )
         fila = self.db.execute(consulta).first()
         return None if fila is None else (fila[0], fila[1])
+
+    def obtener_predio_registro(self, codigo_catastral: str) -> Predio | None:
+        """Predio sin su geometría en GeoJSON (para modificarlo)."""
+        consulta = select(Predio).where(Predio.codigo_catastral == codigo_catastral)
+        return self.db.scalars(consulta).first()
+
+    def obtener_para_actualizar[T: (Partida, Predio)](
+        self, modelo: type[T], registro_id: uuid.UUID
+    ) -> T | None:
+        """Lee la fila bloqueándola hasta el commit (SELECT ... FOR UPDATE)."""
+        return self.db.get(modelo, registro_id, with_for_update=True)
+
+    def actualizar(self, registro: Partida | Predio, campo: str, valor: object) -> None:
+        setattr(registro, campo, valor)
+        self.db.flush()
 
     def existe_partida(self, matricula: str) -> bool:
         consulta = select(Partida.id).where(Partida.matricula == matricula)

@@ -23,6 +23,7 @@ class AlertaSalida(BaseModel):
     estado: EstadoAlerta
     documento_id: uuid.UUID
     destinatario_id: uuid.UUID | None
+    solicitud_id: uuid.UUID | None
     campo: str
     valor_documento: str | None
     valor_referencia: str | None

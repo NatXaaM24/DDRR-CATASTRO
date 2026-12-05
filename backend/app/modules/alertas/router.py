@@ -25,12 +25,14 @@ def listar(
     estado: EstadoAlerta | None = None,
     tipo: TipoAlerta | None = None,
     documento_id: uuid.UUID | None = None,
+    para_encargados: bool = False,
 ) -> Pagina[AlertaSalida]:
     alertas, total = AlertaService(db).listar(
         usuario,
         estado=estado,
         tipo=tipo,
         documento_id=documento_id,
+        para_encargados=para_encargados,
         pagina=paginacion.pagina,
         tamano=paginacion.tamano,
     )
@@ -59,9 +61,15 @@ def resumen_por_documento(
 
 @router.post("/leidas", response_model=MarcadasSalida)
 def marcar_todas_leidas(
-    usuario: CualquierRol, db: DbSession, tipo: TipoAlerta | None = None
+    usuario: CualquierRol,
+    db: DbSession,
+    tipo: TipoAlerta | None = None,
+    para_encargados: bool = False,
 ) -> MarcadasSalida:
-    return MarcadasSalida(marcadas=AlertaService(db).marcar_todas_leidas(usuario, tipo=tipo))
+    cantidad = AlertaService(db).marcar_todas_leidas(
+        usuario, tipo=tipo, para_encargados=para_encargados
+    )
+    return MarcadasSalida(marcadas=cantidad)
 
 
 @router.post("/{alerta_id}/leida", response_model=AlertaSalida)

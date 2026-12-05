@@ -44,6 +44,42 @@ class AlertaService:
         ]
         return self.repo.crear_varias(alertas)
 
+    def crear_por_modificacion(
+        self,
+        *,
+        documento_id: uuid.UUID,
+        solicitud_id: uuid.UUID,
+        destinatario_id: uuid.UUID | None,
+        campo: str,
+        valor_actual: str,
+        valor_propuesto: str,
+        motivo: str,
+    ) -> Alerta:
+        """Aviso de una solicitud de cambio (T-7.5). Sin destinatario es para los
+        encargados. NO hace commit: va en la transacción de la solicitud."""
+        alerta = Alerta(
+            tipo=TipoAlerta.modificacion,
+            documento_id=documento_id,
+            solicitud_id=solicitud_id,
+            destinatario_id=destinatario_id,
+            campo=campo,
+            valor_documento=valor_actual,
+            valor_referencia=valor_propuesto,
+            motivo=motivo,
+        )
+        return self.repo.crear_varias([alerta])[0]
+
+    def cerrar_avisos_de_solicitud(self, solicitud_id: uuid.UUID) -> int:
+        """Marca leídos los avisos a los encargados de una solicitud ya resuelta:
+        dejan de estar pendientes. NO hace commit."""
+        return self.repo.marcar_todas_leidas(
+            destinatario_id=None,
+            tipo=TipoAlerta.modificacion,
+            cuando=datetime.now(UTC),
+            para_encargados=True,
+            solicitud_id=solicitud_id,
+        )
+
     @staticmethod
     def _filtro_destinatario(usuario: Usuario) -> uuid.UUID | None:
         """El funcionario solo ve las suyas; el encargado ve todas."""
@@ -56,14 +92,18 @@ class AlertaService:
         estado: EstadoAlerta | None = None,
         tipo: TipoAlerta | None = None,
         documento_id: uuid.UUID | None = None,
+        para_encargados: bool = False,
         pagina: int = 1,
         tamano: int = 20,
     ) -> tuple[list[Alerta], int]:
+        """`para_encargados`: solo las dirigidas a los encargados (sin destinatario);
+        el encargado la usa para no ver los avisos enviados a cada funcionario."""
         return self.repo.listar(
             destinatario_id=self._filtro_destinatario(usuario),
             estado=estado,
             tipo=tipo,
             documento_id=documento_id,
+            para_encargados=para_encargados and usuario.rol == Rol.encargado,
             limite=tamano,
             offset=(pagina - 1) * tamano,
         )
@@ -80,11 +120,18 @@ class AlertaService:
             self.db.commit()
         return alerta
 
-    def marcar_todas_leidas(self, usuario: Usuario, *, tipo: TipoAlerta | None = None) -> int:
+    def marcar_todas_leidas(
+        self,
+        usuario: Usuario,
+        *,
+        tipo: TipoAlerta | None = None,
+        para_encargados: bool = False,
+    ) -> int:
         cantidad = self.repo.marcar_todas_leidas(
             destinatario_id=self._filtro_destinatario(usuario),
             tipo=tipo,
             cuando=datetime.now(UTC),
+            para_encargados=para_encargados and usuario.rol == Rol.encargado,
         )
         self.db.commit()
         return cantidad

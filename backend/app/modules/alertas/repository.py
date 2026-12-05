@@ -29,10 +29,13 @@ class AlertaRepository:
         documento_id: uuid.UUID | None,
         limite: int,
         offset: int,
+        para_encargados: bool = False,
     ) -> tuple[list[Alerta], int]:
         filtros = []
         if destinatario_id is not None:
             filtros.append(Alerta.destinatario_id == destinatario_id)
+        if para_encargados:
+            filtros.append(Alerta.destinatario_id.is_(None))
         if estado is not None:
             filtros.append(Alerta.estado == estado)
         if tipo is not None:
@@ -56,11 +59,21 @@ class AlertaRepository:
         self.db.flush()
 
     def marcar_todas_leidas(
-        self, *, destinatario_id: uuid.UUID | None, tipo: TipoAlerta | None, cuando: datetime
+        self,
+        *,
+        destinatario_id: uuid.UUID | None,
+        tipo: TipoAlerta | None,
+        cuando: datetime,
+        para_encargados: bool = False,
+        solicitud_id: uuid.UUID | None = None,
     ) -> int:
         filtros = [Alerta.estado == EstadoAlerta.nueva]
         if destinatario_id is not None:
             filtros.append(Alerta.destinatario_id == destinatario_id)
+        if para_encargados:
+            filtros.append(Alerta.destinatario_id.is_(None))
+        if solicitud_id is not None:
+            filtros.append(Alerta.solicitud_id == solicitud_id)
         if tipo is not None:
             filtros.append(Alerta.tipo == tipo)
         resultado = self.db.execute(

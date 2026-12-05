@@ -1,8 +1,9 @@
 import json
+import uuid
 
 from sqlalchemy.orm import Session
 
-from app.core.errors import NoEncontrado
+from app.core.errors import Conflicto, NoEncontrado
 from app.modules.ddrr_catastro.models import Partida, Predio
 from app.modules.ddrr_catastro.repository import DdrrCatastroRepository
 from app.modules.ddrr_catastro.schemas import PartidaSalida, PredioSalida
@@ -34,6 +35,37 @@ class DdrrCatastroService:
             distrito=predio.distrito,
             geometria=json.loads(geojson),
         )
+
+    # ---------- Uso desde `modificaciones` (R-IA-2) ----------
+
+    def partida_para_modificar(self, matricula: str) -> Partida:
+        partida = self.repo.obtener_partida(matricula)
+        if partida is None:
+            raise NoEncontrado("No se encontró la partida en DDRR.")
+        return partida
+
+    def predio_para_modificar(self, codigo_catastral: str) -> Predio:
+        predio = self.repo.obtener_predio_registro(codigo_catastral)
+        if predio is None:
+            raise NoEncontrado("No se encontró el predio en Catastro.")
+        return predio
+
+    def bloquear_registro[T: (Partida, Predio)](self, modelo: type[T], registro_id: uuid.UUID) -> T:
+        """La partida o el predio, bloqueado hasta el commit para modificarlo."""
+        registro = self.repo.obtener_para_actualizar(modelo, registro_id)
+        if registro is None:
+            raise NoEncontrado("El registro a modificar ya no existe.")
+        return registro
+
+    def actualizar_campo(self, registro: Partida | Predio, campo: str, valor: object) -> None:
+        """Cambia un dato. Solo se llama al aprobar una solicitud. NO hace commit."""
+        if (
+            isinstance(registro, Predio)
+            and campo == "codigo_catastral"
+            and self.repo.existe_predio(str(valor))
+        ):
+            raise Conflicto("Ya existe un predio con ese código catastral.")
+        self.repo.actualizar(registro, campo, valor)
 
     def cargar_datos_simulados(
         self, partidas: list[Partida], predios: list[tuple[Predio, str]]

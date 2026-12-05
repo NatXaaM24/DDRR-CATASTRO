@@ -63,6 +63,24 @@ class DocumentoAlterado(Conflicto):
     message = "El documento fue alterado y no puede usarse."
 
 
+class SolicitudDuplicada(Conflicto):
+    code = "solicitud_duplicada"
+    message = "Ya hay una solicitud pendiente para cambiar ese dato."
+
+
+class SolicitudResuelta(Conflicto):
+    code = "solicitud_resuelta"
+    message = "La solicitud ya fue resuelta."
+
+
+class DatoDesactualizado(Conflicto):
+    code = "dato_desactualizado"
+    message = (
+        "El dato cambió desde que se hizo la solicitud. Recházala y pide una nueva "
+        "con el valor actual."
+    )
+
+
 class ArchivoNoValido(ErrorApp):
     status_code = 415
     code = "archivo_no_valido"
