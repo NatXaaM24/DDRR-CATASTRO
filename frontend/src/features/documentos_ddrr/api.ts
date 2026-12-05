@@ -39,7 +39,7 @@ export function editarDocumentoDdrr(
   return api<DocumentoDdrr>(ruta(id), { metodo: 'PUT', cuerpo: datos })
 }
 
-// El PDF lo genera el servidor (y queda en la bitácora); llega como Blob.
-export function exportarPdf(id: string): Promise<Blob> {
-  return api<Blob>(`${ruta(id)}/pdf`, { formato: 'blob' })
+// El servidor genera el PDF o el JSON y deja la exportación en la bitácora.
+export function exportar(id: string, formato: 'pdf' | 'json'): Promise<Blob> {
+  return api<Blob>(`${ruta(id)}/${formato}`, { formato: 'blob' })
 }

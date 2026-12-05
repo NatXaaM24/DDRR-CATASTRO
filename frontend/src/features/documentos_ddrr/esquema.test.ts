@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FORMULARIO_VACIO, aEntrada, esquemaDocumentoDdrr } from './esquema'
-import { aJson, nombreArchivo } from './exportar'
-import type { DocumentoDdrr } from './types'
+import { nombreArchivo } from './exportar'
 
 const validos = {
   ...FORMULARIO_VACIO,
@@ -81,23 +80,5 @@ describe('exportar', () => {
     expect(nombreArchivo('TR/2026 01', 'pdf')).toBe(
       'documento-ddrr-TR-2026-01.pdf',
     )
-  })
-
-  it('exporta el JSON por secciones y sin ids de usuarios', () => {
-    const documento: DocumentoDdrr = {
-      ...aEntrada(validos),
-      id: 'x',
-      fecha_registro: '2026-12-05T14:00:00Z',
-      registrado_por_id: 'u1',
-      actualizado_por_id: null,
-      created_at: '2026-12-05T14:00:00Z',
-      updated_at: '2026-12-05T14:00:00Z',
-    }
-    const json = JSON.parse(aJson(documento)) as Record<string, unknown>
-    expect(json.catastro).toEqual({
-      nombre: 'Urbanización Central',
-      propietarios_vigentes: ['Ana Rojas'],
-    })
-    expect(JSON.stringify(json)).not.toContain('u1')
   })
 })

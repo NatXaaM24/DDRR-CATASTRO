@@ -1,4 +1,5 @@
 import io
+import json
 import uuid
 from datetime import UTC
 from decimal import Decimal
@@ -14,9 +15,12 @@ from app.modules.ddrr_catastro.service import DdrrCatastroService
 from app.modules.documentos_ddrr.models import DocumentoDdrr
 from app.modules.documentos_ddrr.repository import DocumentoDdrrRepository
 from app.modules.documentos_ddrr.schemas import (
+    CatastroExportado,
     Colindancias,
     DocumentoDdrrEntrada,
+    DocumentoDdrrExportado,
     DocumentoDdrrSalida,
+    InmuebleExportado,
 )
 from app.modules.funcionarios.models import Usuario
 
@@ -147,16 +151,26 @@ class DocumentoDdrrService:
     def exportar_pdf(self, documento_id: uuid.UUID, usuario: Usuario) -> tuple[bytes, str]:
         """PDF del formulario y el nombre de archivo sugerido. Queda en la bitácora."""
         documento = a_salida(self._obtener(documento_id))
-        contenido = generar_pdf(documento)
+        return self._exportado(documento, usuario, "pdf", generar_pdf(documento))
+
+    def exportar_json(self, documento_id: uuid.UUID, usuario: Usuario) -> tuple[bytes, str]:
+        """JSON del formulario y el nombre de archivo sugerido. Queda en la bitácora."""
+        documento = a_salida(self._obtener(documento_id))
+        return self._exportado(documento, usuario, "json", generar_json(documento))
+
+    def _exportado(
+        self, documento: DocumentoDdrrSalida, usuario: Usuario, formato: str, contenido: bytes
+    ) -> tuple[bytes, str]:
+        # R-SEG-9: solo el formato, nunca el contenido exportado.
         self.bitacora.registrar(
             "documento_ddrr_exportado",
             "documento_ddrr",
             usuario_id=usuario.id,
             entidad_id=documento.id,
-            detalle={"formato": "pdf"},
+            detalle={"formato": formato},
         )
         self.db.commit()
-        return contenido, nombre_archivo(documento, "pdf")
+        return contenido, nombre_archivo(documento, formato)
 
     def _obtener(self, documento_id: uuid.UUID) -> DocumentoDdrr:
         documento = self.repo.obtener_por_id(documento_id)
@@ -169,6 +183,32 @@ def nombre_archivo(documento: DocumentoDdrrSalida, extension: str) -> str:
     """Nombre seguro para descargar: solo caracteres del número de documento."""
     numero = "".join(c if c.isalnum() or c == "-" else "-" for c in documento.numero_documento)
     return f"documento-ddrr-{numero}.{extension}"
+
+
+# ---------- JSON ----------
+
+
+def generar_json(d: DocumentoDdrrSalida) -> bytes:
+    exportado = DocumentoDdrrExportado(
+        id=d.id,
+        numero_documento=d.numero_documento,
+        numero_tramite=d.numero_tramite,
+        fecha_registro=d.fecha_registro,
+        inmueble=InmuebleExportado(
+            matricula=d.matricula,
+            superficie_m2=d.superficie_m2,
+            superficie_restante_m2=d.superficie_restante_m2,
+            ubicacion=d.ubicacion,
+            denominacion=d.denominacion,
+        ),
+        colindancias=d.colindancias,
+        catastro=CatastroExportado(nombre=d.catastro_nombre, propietarios_vigentes=d.propietarios),
+        restricciones_vigentes=d.restricciones,
+        tramites_pendientes=d.tramites_pendientes,
+    )
+    # Legible y con acentos tal cual (sin \u00e1).
+    texto = json.dumps(exportado.model_dump(mode="json"), ensure_ascii=False, indent=2)
+    return texto.encode("utf-8")
 
 
 # ---------- PDF (PyMuPDF) ----------

@@ -261,7 +261,9 @@ def test_exportar_pdf(cliente, registrado, h_funcionario):
     ):
         assert esperado in texto
 
-    assert _bitacora(registrado["id"])[-1].accion == "documento_ddrr_exportado"
+    ultimo = _bitacora(registrado["id"])[-1]
+    assert ultimo.accion == "documento_ddrr_exportado"
+    assert ultimo.detalle == {"formato": "pdf"}
 
 
 def test_pdf_escapa_el_html(cliente, matricula, h_encargado):
@@ -270,3 +272,40 @@ def test_pdf_escapa_el_html(cliente, matricula, h_encargado):
     contenido = cliente.get(f"{URL}/{creado['id']}/pdf", headers=h_encargado).content
     with pymupdf.open(stream=contenido, filetype="pdf") as pdf:
         assert "<b>Lote</b> & <i>casa</i>" in pdf[0].get_text()
+
+
+def test_exportar_json(cliente, registrado, h_funcionario):
+    respuesta = cliente.get(f"{URL}/{registrado['id']}/json", headers=h_funcionario)
+    assert respuesta.status_code == 200
+    assert respuesta.headers["content-type"].startswith("application/json")
+    assert "attachment" in respuesta.headers["content-disposition"]
+    assert ".json" in respuesta.headers["content-disposition"]
+    # Acentos tal cual, no escapados.
+    assert "María Elena Rojas Vargas".encode() in respuesta.content
+
+    datos = respuesta.json()
+    assert datos["numero_documento"] == registrado["numero_documento"]
+    assert datos["fecha_registro"].endswith("Z")
+    assert datos["inmueble"]["superficie_m2"] == "300.50"
+    assert datos["catastro"] == {
+        "nombre": "Urbanización Central",
+        "propietarios_vigentes": registrado["propietarios"],
+    }
+    assert datos["restricciones_vigentes"] == ["Hipoteca a favor del Banco Ejemplo"]
+    # Sin ids de usuarios.
+    assert "registrado_por_id" not in respuesta.text
+    assert registrado["registrado_por_id"] not in respuesta.text
+
+    ultimo = _bitacora(registrado["id"])[-1]
+    assert ultimo.accion == "documento_ddrr_exportado"
+    assert ultimo.detalle == {"formato": "json"}
+
+
+def test_exportar_inexistente(cliente, h_funcionario):
+    for formato in ("pdf", "json"):
+        respuesta = cliente.get(f"{URL}/{uuid.uuid4()}/{formato}", headers=h_funcionario)
+        assert respuesta.status_code == 404
+
+
+def test_exportar_exige_sesion(cliente, registrado):
+    assert cliente.get(f"{URL}/{registrado['id']}/json").status_code == 401

@@ -106,6 +106,34 @@ class DocumentoDdrrResumen(_FechasUtc):
     fecha_registro: datetime
 
 
+class InmuebleExportado(BaseModel):
+    matricula: str
+    superficie_m2: Decimal
+    superficie_restante_m2: Decimal
+    ubicacion: str
+    denominacion: str
+
+
+class CatastroExportado(BaseModel):
+    nombre: str
+    propietarios_vigentes: list[str]
+
+
+class DocumentoDdrrExportado(_FechasUtc):
+    """Forma del JSON exportado: por secciones, como el formulario, y sin los ids
+    de los usuarios que lo registraron o editaron."""
+
+    id: uuid.UUID
+    numero_documento: str
+    numero_tramite: str
+    fecha_registro: datetime
+    inmueble: InmuebleExportado
+    colindancias: Colindancias
+    catastro: CatastroExportado
+    restricciones_vigentes: list[str]
+    tramites_pendientes: list[str]
+
+
 class DocumentoDdrrSalida(_FechasUtc):
     id: uuid.UUID
     numero_documento: str

@@ -58,14 +58,24 @@ def editar(
     return DocumentoDdrrService(db).editar(documento_id, datos, encargado)
 
 
-@router.get("/{documento_id}/pdf", response_class=Response)
-def exportar_pdf(documento_id: uuid.UUID, usuario: CualquierRol, db: DbSession) -> Response:
-    contenido, nombre = DocumentoDdrrService(db).exportar_pdf(documento_id, usuario)
+def _descarga(contenido: bytes, nombre: str, media_type: str) -> Response:
     return Response(
         content=contenido,
-        media_type="application/pdf",
+        media_type=media_type,
         headers={
             "Content-Disposition": f'attachment; filename="{nombre}"',
             "Cache-Control": "no-store",
         },
     )
+
+
+@router.get("/{documento_id}/pdf", response_class=Response)
+def exportar_pdf(documento_id: uuid.UUID, usuario: CualquierRol, db: DbSession) -> Response:
+    contenido, nombre = DocumentoDdrrService(db).exportar_pdf(documento_id, usuario)
+    return _descarga(contenido, nombre, "application/pdf")
+
+
+@router.get("/{documento_id}/json", response_class=Response)
+def exportar_json(documento_id: uuid.UUID, usuario: CualquierRol, db: DbSession) -> Response:
+    contenido, nombre = DocumentoDdrrService(db).exportar_json(documento_id, usuario)
+    return _descarga(contenido, nombre, "application/json")

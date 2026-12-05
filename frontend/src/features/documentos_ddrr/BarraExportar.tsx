@@ -7,9 +7,8 @@ import {
 } from '../../components/Iconos'
 import { Aviso, Boton, Girador } from '../../components/ui'
 import { ErrorApi } from '../../lib/api'
-import { exportarPdf } from './api'
+import { exportar } from './api'
 import {
-  aJson,
   compartirArchivo,
   crearArchivo,
   descargar,
@@ -26,9 +25,7 @@ export function BarraExportar({ documento }: { documento: DocumentoDdrr }) {
 
   const archivo = async (formato: Formato): Promise<File> => {
     const nombre = nombreArchivo(documento.numero_documento, formato)
-    const contenido =
-      formato === 'pdf' ? await exportarPdf(documento.id) : aJson(documento)
-    return crearArchivo(contenido, nombre, formato)
+    return crearArchivo(await exportar(documento.id, formato), nombre, formato)
   }
 
   const accion = useMutation({
