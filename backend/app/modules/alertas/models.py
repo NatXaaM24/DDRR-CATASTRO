@@ -39,6 +39,10 @@ class Alerta(ModeloBase):
     destinatario_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("usuarios.id", ondelete="SET NULL"), index=True
     )
+    # Solicitud de cambio que originó el aviso (solo en las de tipo modificacion).
+    solicitud_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("solicitudes_modificacion.id", ondelete="SET NULL"), index=True
+    )
     # R-IA-10: el campo, el valor encontrado en cada fuente y el motivo.
     campo: Mapped[str] = mapped_column(String(100))
     valor_documento: Mapped[str | None] = mapped_column(Text)

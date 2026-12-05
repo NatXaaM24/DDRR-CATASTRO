@@ -9,6 +9,7 @@ import app.modules.bitacora.models  # noqa: F401
 import app.modules.ddrr_catastro.models  # noqa: F401
 import app.modules.documentos.models  # noqa: F401
 import app.modules.funcionarios.models  # noqa: F401
+import app.modules.modificaciones.models  # noqa: F401
 from alembic import context
 from app.core.config import get_settings
 from app.core.db import Base
