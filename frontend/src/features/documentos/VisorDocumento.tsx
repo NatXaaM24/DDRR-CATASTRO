@@ -11,6 +11,9 @@ import {
 } from '../../components/Iconos'
 import { Aviso, Boton, Girador, Tarjeta } from '../../components/ui'
 import { ErrorApi } from '../../lib/api'
+import { useSesion } from '../auth/useSesion'
+import { FormularioSolicitud } from '../modificaciones/FormularioSolicitud'
+import { ListaSolicitudes } from '../modificaciones/ListaSolicitudes'
 import { descargarPdf, obtenerDocumento } from './api'
 import { formatearFecha, formatearTamano } from './formato'
 import { InsigniaEstado } from './InsigniaEstado'
@@ -73,6 +76,8 @@ function Cargando({ texto }: { texto: string }) {
 
 export function VisorDocumento() {
   const { id = '' } = useParams()
+  const { usuario } = useSesion()
+  const encargado = usuario?.rol === 'encargado'
   const [numPaginas, setNumPaginas] = useState(0)
   const [pagina, setPagina] = useState(1)
   const [refLienzo, anchoLienzo] = useAncho<HTMLDivElement>()
@@ -219,6 +224,34 @@ export function VisorDocumento() {
           )}
         </Tarjeta>
       </div>
+
+      {/* Solicitudes de cambio respaldadas por este documento (R-IA-2). */}
+      {documento && (
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
+          <Tarjeta className="overflow-hidden">
+            <h2 className="border-b border-slate-200/80 px-6 py-3 text-base font-semibold text-slate-900">
+              Solicitudes de cambio
+            </h2>
+            <ListaSolicitudes
+              documentoId={documento.id}
+              puedeResolver={encargado}
+              vacio="Ningún cambio pedido a partir de este documento."
+            />
+          </Tarjeta>
+          {!encargado && (
+            <Tarjeta className="p-6">
+              <h2 className="text-base font-semibold text-slate-900">
+                Pedir un cambio
+              </h2>
+              <p className="mt-1 mb-5 text-sm text-slate-500">
+                Si este documento muestra que un dato de DDRR o Catastro está
+                mal, pide corregirlo. El encargado debe aprobarlo.
+              </p>
+              <FormularioSolicitud documentoId={documento.id} />
+            </Tarjeta>
+          )}
+        </div>
+      )}
     </>
   )
 }

@@ -10,6 +10,7 @@ import { PaginaConsultas } from './features/ddrr_catastro/PaginaConsultas'
 import { PaginaDocumentos } from './features/documentos/PaginaDocumentos'
 import { VisorDocumento } from './features/documentos/VisorDocumento'
 import { PaginaFuncionarios } from './features/funcionarios/PaginaFuncionarios'
+import { PaginaModificaciones } from './features/modificaciones/PaginaModificaciones'
 
 export default function App() {
   return (
@@ -21,6 +22,7 @@ export default function App() {
           <Route path="/documentos" element={<PaginaDocumentos />} />
           <Route path="/documentos/:id" element={<VisorDocumento />} />
           <Route path="/ddrr-catastro" element={<PaginaConsultas />} />
+          <Route path="/modificaciones" element={<PaginaModificaciones />} />
           <Route element={<RequiereRol roles={['encargado']} />}>
             <Route path="/panel" element={<PaginaDashboard />} />
             <Route path="/funcionarios" element={<PaginaFuncionarios />} />

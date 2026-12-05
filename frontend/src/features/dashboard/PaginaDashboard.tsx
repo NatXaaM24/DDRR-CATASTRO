@@ -20,11 +20,13 @@ import {
   obtenerResumen,
   resumenPorDocumento,
 } from '../alertas/api'
+import { PanelAlertas } from '../alertas/PanelAlertas'
 import { listarConectados } from '../funcionarios/api'
+import { useContadorModificaciones } from '../modificaciones/useContadorModificaciones'
+import { AvisoModificaciones } from './AvisoModificaciones'
 import { GraficoAlertasDocumento } from './GraficoAlertasDocumento'
 import { GraficoAlertasEstado } from './GraficoAlertasEstado'
 import { Indicador } from './Indicador'
-import { PanelAlertas } from './PanelAlertas'
 import { PanelConectados } from './PanelConectados'
 
 // Sin WebSocket todavía (T-6.2), el panel se actualiza consultando cada 30 s.
@@ -95,7 +97,12 @@ export function PaginaDashboard() {
   const modificaciones = useQuery({
     queryKey: ['alertas', 'lista', 'modificacion'],
     queryFn: () =>
-      listarAlertas({ tipo: 'modificacion', estado: 'nueva', tamano: 10 }),
+      listarAlertas({
+        tipo: 'modificacion',
+        estado: 'nueva',
+        para_encargados: true,
+        tamano: 10,
+      }),
     ...opciones,
   })
   const discrepancias = useQuery({
@@ -105,8 +112,12 @@ export function PaginaDashboard() {
     ...opciones,
   })
 
+  const pendientes = useContadorModificaciones('encargado')
+
   const todasLeidas = useMutation({
-    mutationFn: marcarTodasLeidas,
+    // Los avisos de modificación de cada funcionario no son del encargado.
+    mutationFn: (tipo: 'modificacion' | 'discrepancia') =>
+      marcarTodasLeidas(tipo, tipo === 'modificacion'),
     onSuccess: () =>
       void queryClient.invalidateQueries({ queryKey: ['alertas'] }),
   })
@@ -138,6 +149,8 @@ export function PaginaDashboard() {
         }
       />
 
+      <AvisoModificaciones total={pendientes} />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Indicador
           titulo="Conectados ahora"
@@ -153,11 +166,11 @@ export function PaginaDashboard() {
           destacado={Boolean(nuevas)}
         />
         <Indicador
-          titulo="Modificaciones"
-          valor={totalModificaciones}
-          detalle="Notificaciones sin leer"
+          titulo="Por aprobar"
+          valor={pendientes}
+          detalle="Solicitudes de cambio pendientes"
           icono={IconoCampana}
-          destacado={Boolean(totalModificaciones)}
+          destacado={Boolean(pendientes)}
         />
         <Indicador
           titulo="Documentos con alertas"

@@ -11,12 +11,17 @@ import type {
 interface Filtros {
   tipo?: TipoAlerta
   estado?: EstadoAlerta
+  // Solo las dirigidas a los encargados (no los avisos a cada funcionario).
+  para_encargados?: boolean
   pagina?: number
   tamano?: number
 }
 
 export function listarAlertas(filtros: Filtros = {}): Promise<Pagina<Alerta>> {
-  return api<Pagina<Alerta>>(`/alertas?${parametros({ ...filtros })}`)
+  const { para_encargados, ...resto } = filtros
+  return api<Pagina<Alerta>>(
+    `/alertas?${parametros({ ...resto, para_encargados: para_encargados ? 'true' : undefined })}`,
+  )
 }
 
 export function marcarLeida(id: string): Promise<Alerta> {
@@ -27,10 +32,12 @@ export function marcarLeida(id: string): Promise<Alerta> {
 
 export function marcarTodasLeidas(
   tipo?: TipoAlerta,
+  paraEncargados = false,
 ): Promise<{ marcadas: number }> {
-  return api<{ marcadas: number }>(`/alertas/leidas?${parametros({ tipo })}`, {
-    metodo: 'POST',
-  })
+  return api<{ marcadas: number }>(
+    `/alertas/leidas?${parametros({ tipo, para_encargados: paraEncargados ? 'true' : undefined })}`,
+    { metodo: 'POST' },
+  )
 }
 
 export function obtenerResumen(): Promise<ResumenAlertas> {

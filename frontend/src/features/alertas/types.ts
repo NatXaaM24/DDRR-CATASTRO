@@ -7,6 +7,7 @@ export interface Alerta {
   estado: EstadoAlerta
   documento_id: string
   destinatario_id: string | null
+  solicitud_id: string | null
   campo: string
   valor_documento: string | null
   valor_referencia: string | null

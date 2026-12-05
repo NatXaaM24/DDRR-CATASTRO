@@ -1,7 +1,9 @@
 import { NavLink, Outlet } from 'react-router'
 import { useSesion } from '../features/auth/useSesion'
 import type { Rol } from '../features/auth/types'
+import { useContadorModificaciones } from '../features/modificaciones/useContadorModificaciones'
 import {
+  IconoCampana,
   IconoDocumento,
   IconoInicio,
   IconoLibro,
@@ -15,12 +17,14 @@ import { Marca } from './Marca'
 const NOMBRES_ROL = { funcionario: 'Funcionario', encargado: 'Encargado' }
 
 // `roles`: si se indica, el enlace solo se muestra a esos roles.
+// `contador`: muestra junto al enlace lo pendiente de atender.
 const ENLACES: {
   a: string
   texto: string
   icono: typeof IconoInicio
   fin: boolean
   roles?: Rol[]
+  contador?: boolean
 }[] = [
   { a: '/', texto: 'Inicio', icono: IconoInicio, fin: true },
   {
@@ -38,6 +42,13 @@ const ENLACES: {
     fin: false,
   },
   {
+    a: '/modificaciones',
+    texto: 'Modificaciones',
+    icono: IconoCampana,
+    fin: false,
+    contador: true,
+  },
+  {
     a: '/funcionarios',
     texto: 'Funcionarios',
     icono: IconoUsuarios,
@@ -53,6 +64,18 @@ const ENLACES: {
   },
 ]
 
+function Contador({ total }: { total: number | undefined }) {
+  if (!total) return null
+  return (
+    <span
+      className="ml-0.5 inline-flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1.5 text-[11px] leading-5 font-semibold text-white tabular-nums"
+      aria-label={`${total} por atender`}
+    >
+      {total > 99 ? '99+' : total}
+    </span>
+  )
+}
+
 function iniciales(nombre: string): string {
   return nombre
     .split(/\s+/)
@@ -67,6 +90,7 @@ export function DisenoApp() {
   const enlaces = ENLACES.filter(
     ({ roles }) => !roles || (usuario && roles.includes(usuario.rol)),
   )
+  const pendientes = useContadorModificaciones(usuario?.rol)
 
   return (
     <div className="min-h-screen">
@@ -75,7 +99,7 @@ export function DisenoApp() {
           <Marca />
 
           <nav className="ml-2 hidden items-center gap-1 sm:flex">
-            {enlaces.map(({ a, texto, icono: Icono, fin }) => (
+            {enlaces.map(({ a, texto, icono: Icono, fin, contador }) => (
               <NavLink
                 key={a}
                 to={a}
@@ -90,6 +114,7 @@ export function DisenoApp() {
               >
                 <Icono className="size-4" />
                 {texto}
+                {contador && <Contador total={pendientes} />}
               </NavLink>
             ))}
           </nav>
@@ -124,7 +149,7 @@ export function DisenoApp() {
 
         {/* Navegación en pantallas pequeñas. */}
         <nav className="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 sm:hidden">
-          {enlaces.map(({ a, texto, icono: Icono, fin }) => (
+          {enlaces.map(({ a, texto, icono: Icono, fin, contador }) => (
             <NavLink
               key={a}
               to={a}
@@ -137,6 +162,7 @@ export function DisenoApp() {
             >
               <Icono className="size-4" />
               {texto}
+              {contador && <Contador total={pendientes} />}
             </NavLink>
           ))}
         </nav>

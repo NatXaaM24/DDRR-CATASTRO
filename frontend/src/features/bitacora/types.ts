@@ -16,6 +16,11 @@ export const NOMBRES_ACCION: Record<string, string> = {
   documento_subido: 'Documento subido',
   documento_consultado: 'Documento consultado',
   documento_alterado: 'Documento alterado',
+  modificacion_solicitada: 'Modificación solicitada',
+  modificacion_aprobada: 'Modificación aprobada',
+  modificacion_rechazada: 'Modificación rechazada',
+  partida_modificada: 'Partida modificada',
+  predio_modificado: 'Predio modificado',
 }
 
 export function nombreAccion(accion: string): string {

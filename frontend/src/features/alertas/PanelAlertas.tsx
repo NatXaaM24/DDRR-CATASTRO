@@ -4,15 +4,22 @@ import { IconoBandeja, IconoCheck } from '../../components/Iconos'
 import { Aviso, Boton, EstadoVacio } from '../../components/ui'
 import { ErrorApi } from '../../lib/api'
 import { formatearDia, formatearHora } from '../../lib/fechas'
-import { marcarLeida } from '../alertas/api'
-import type { Alerta } from '../alertas/types'
+import { marcarLeida } from './api'
+import type { Alerta } from './types'
 
 interface Props {
   alertas: Alerta[]
   vacio: string
 }
 
-// Lista de alertas nuevas con su campo, valores encontrados y motivo (R-IA-10).
+// Las discrepancias comparan documento y referencia (R-IA-10); los avisos de
+// modificación, el valor registrado y el propuesto.
+const ETIQUETAS = {
+  discrepancia: ['Documento', 'Referencia'],
+  modificacion: ['Actual', 'Propuesto'],
+} as const
+
+// Lista de alertas nuevas con su campo, valores encontrados y motivo.
 export function PanelAlertas({ alertas, vacio }: Props) {
   const queryClient = useQueryClient()
   const lectura = useMutation({
@@ -52,19 +59,30 @@ export function PanelAlertas({ alertas, vacio }: Props) {
               <p className="mt-0.5 text-slate-600">{a.motivo}</p>
               {(a.valor_documento || a.valor_referencia) && (
                 <p className="mt-1 text-xs text-slate-500">
-                  Documento: <strong>{a.valor_documento ?? '—'}</strong> ·
-                  Referencia: <strong>{a.valor_referencia ?? '—'}</strong>
+                  {ETIQUETAS[a.tipo][0]}:{' '}
+                  <strong>{a.valor_documento ?? '—'}</strong> ·{' '}
+                  {ETIQUETAS[a.tipo][1]}:{' '}
+                  <strong>{a.valor_referencia ?? '—'}</strong>
                 </p>
               )}
               <p className="mt-1 text-xs text-slate-400">
                 <span className="capitalize">{formatearDia(a.created_at)}</span>
                 , {formatearHora(a.created_at)} ·{' '}
-                <Link
-                  to={`/documentos/${a.documento_id}`}
-                  className="font-medium text-marca-700 hover:underline"
-                >
-                  Ver documento
-                </Link>
+                {a.tipo === 'modificacion' ? (
+                  <Link
+                    to="/modificaciones"
+                    className="font-medium text-marca-700 hover:underline"
+                  >
+                    Ver solicitudes
+                  </Link>
+                ) : (
+                  <Link
+                    to={`/documentos/${a.documento_id}`}
+                    className="font-medium text-marca-700 hover:underline"
+                  >
+                    Ver documento
+                  </Link>
+                )}
               </p>
             </div>
             <Boton

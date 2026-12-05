@@ -72,6 +72,11 @@ NOMBRES_OBJETIVO = {
     ObjetivoModificacion.predio: "el predio",
 }
 
+ACCION_REGISTRO_MODIFICADO = {
+    ObjetivoModificacion.partida: "partida_modificada",
+    ObjetivoModificacion.predio: "predio_modificado",
+}
+
 MODELOS: dict[ObjetivoModificacion, type[Partida] | type[Predio]] = {
     ObjetivoModificacion.partida: Partida,
     ObjetivoModificacion.predio: Predio,
@@ -325,7 +330,7 @@ class ModificacionService:
                 "aprobada y el cambio ya se aplicó.",
             )
             self.bitacora.registrar(
-                f"{solicitud.objetivo.value}_modificada",
+                ACCION_REGISTRO_MODIFICADO[solicitud.objetivo],
                 solicitud.objetivo.value,
                 usuario_id=encargado.id,
                 entidad_id=solicitud.registro_id,
