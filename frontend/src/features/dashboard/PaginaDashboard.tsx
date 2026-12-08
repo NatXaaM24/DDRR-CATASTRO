@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import {
   IconoAlerta,
   IconoCampana,
   IconoDocumento,
+  IconoFormulario,
   IconoUsuarios,
 } from '../../components/Iconos'
 import {
@@ -13,6 +15,7 @@ import {
   Girador,
   Tarjeta,
 } from '../../components/ui'
+import { clasesBoton } from '../../components/estilos'
 import { ErrorApi } from '../../lib/api'
 import {
   listarAlertas,
@@ -145,7 +148,15 @@ export function PaginaDashboard() {
         titulo="Panel del encargado"
         descripcion="Alertas de revisión, personal conectado y solicitudes de modificación."
         acciones={
-          resumen.isFetching && <Girador className="size-4 text-marca-600" />
+          <div className="flex items-center gap-3">
+            {resumen.isFetching && (
+              <Girador className="size-4 text-marca-600" />
+            )}
+            <Link to="/registro-ddrr/nuevo" className={clasesBoton('primario')}>
+              <IconoFormulario className="size-4" />
+              Formulario
+            </Link>
+          </div>
         }
       />
 
